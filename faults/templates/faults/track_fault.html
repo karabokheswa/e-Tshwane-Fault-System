@@ -1,0 +1,116 @@
+{% extends 'faults/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-map-marker-alt"></i> Fault Report Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Reference Number:</strong> <span class="badge bg-primary">{{ fault.reference_number }}</span></p>
+                            <p><strong>Title:</strong> {{ fault.title }}</p>
+                            <p><strong>Category:</strong> {{ fault.category.get_name_display }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge 
+                                    {% if fault.status == 'pending' %}bg-danger
+                                    {% elif fault.status == 'assigned' %}bg-warning
+                                    {% elif fault.status == 'in_progress' %}bg-info
+                                    {% elif fault.status == 'resolved' %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ fault.get_status_display }}
+                                </span>
+                            </p>
+                            <p><strong>Priority:</strong> 
+                                <span class="badge 
+                                    {% if fault.priority == 'urgent' %}bg-danger
+                                    {% elif fault.priority == 'high' %}bg-warning
+                                    {% elif fault.priority == 'medium' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ fault.get_priority_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Reported By:</strong> {{ fault.reporter_name }}</p>
+                            <p><strong>Reported Date:</strong> {{ fault.created_at|date:"F j, Y, g:i a" }}</p>
+                            <p><strong>Address:</strong> {{ fault.address }}</p>
+                            {% if fault.assigned_to %}
+                            <p><strong>Assigned To:</strong> {{ fault.assigned_to.get_full_name|default:fault.assigned_to.username }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Description:</h5>
+                            <p>{{ fault.description }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if fault.image %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Image:</h5>
+                            <img src="{{ fault.image.url }}" class="img-fluid rounded" style="max-height: 300px;" alt="Fault Image">
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if map_html %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h5>Location Map:</h5>
+                            <div class="map-container">
+                                {{ map_html|safe }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if fault.updates.exists %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5>Status Updates:</h5>
+                            <div class="timeline">
+                                {% for update in fault.updates.all %}
+                                <div class="card mb-2">
+                                    <div class="card-body">
+                                        <p class="mb-0">
+                                            <strong>Status:</strong> 
+                                            <span class="badge 
+                                                {% if update.status == 'pending' %}bg-danger
+                                                {% elif update.status == 'assigned' %}bg-warning
+                                                {% elif update.status == 'in_progress' %}bg-info
+                                                {% elif update.status == 'resolved' %}bg-success
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ update.get_status_display }}
+                                            </span>
+                                        </p>
+                                        <p class="mb-0"><strong>Comment:</strong> {{ update.comment }}</p>
+                                        <small class="text-muted">{{ update.created_at|date:"F j, Y, g:i a" }}</small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="text-center mt-4">
+                        <a href="{% url 'home' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Home
+                        </a>
+                        <button onclick="window.print()" class="btn btn-info">
+                            <i class="fas fa-print"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

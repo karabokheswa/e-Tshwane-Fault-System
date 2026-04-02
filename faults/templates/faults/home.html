@@ -1,0 +1,418 @@
+{% extends 'faults/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4">Welcome to e-Tshwane Fault Reporting</h1>
+        <p class="lead">Report municipal faults and track their resolution in real-time</p>
+        <a href="{% url 'report_fault' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-plus-circle"></i> Report a Fault Now
+        </a>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <!-- Statistics Cards -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-clipboard-list fa-3x text-primary mb-3"></i>
+                <h3>{{ total_faults }}</h3>
+                <p class="text-muted">Total Reports</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-hourglass-half fa-3x text-warning mb-3"></i>
+                <h3>{{ pending_faults }}</h3>
+                <p class="text-muted">Pending Reports</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h3>{{ resolved_faults }}</h3>
+                <p class="text-muted">Resolved Reports</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slideshow Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> System Features & Functions</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div id="functionSlideshow" class="carousel slide" data-bs-ride="carousel">
+                        <!-- Indicators -->
+                        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="3" aria-label="Slide 4"></button>
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="4" aria-label="Slide 5"></button>
+                            <button type="button" data-bs-target="#functionSlideshow" data-bs-slide-to="5" aria-label="Slide 6"></button>
+                        </div>
+                        
+                        <!-- Slides -->
+                        <div class="carousel-inner">
+                            <!-- Slide 1: Report Fault -->
+                            <div class="carousel-item active">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-plus-circle fa-4x text-primary mb-3"></i>
+                                                <h2>Report Municipal Faults</h2>
+                                                <p class="lead">Easily report any municipal issue including:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Potholes on roads</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Water leaks and burst pipes</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Electricity outages</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Refuse collection problems</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Streetlight issues</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Sewer problems</li>
+                                                </ul>
+                                                <a href="{% url 'report_fault' %}" class="btn btn-primary mt-3">
+                                                    <i class="fas fa-pen-alt"></i> Report Now
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-clipboard-list fa-10x text-primary"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide 2: Track Reports -->
+                            <div class="carousel-item">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-search fa-4x text-info mb-3"></i>
+                                                <h2>Track Your Reports</h2>
+                                                <p class="lead">Stay informed with real-time updates:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Unique reference number for each report</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Real-time status tracking</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Email and SMS notifications</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Complete update history</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Estimated resolution time</li>
+                                                </ul>
+                                                <a href="{% url 'my_reports' %}" class="btn btn-info mt-3">
+                                                    <i class="fas fa-search"></i> Track Your Report
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-chart-line fa-10x text-info"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide 3: Admin Dashboard -->
+                            <div class="carousel-item">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-chart-line fa-4x text-success mb-3"></i>
+                                                <h2>Powerful Admin Dashboard</h2>
+                                                <p class="lead">Comprehensive management tools:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Real-time analytics and charts</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Report assignment and tracking</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Performance metrics</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> SLA compliance monitoring</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Export reports (CSV, PDF, JSON)</li>
+                                                </ul>
+                                                {% if user.is_staff %}
+                                                <a href="{% url 'admin_dashboard' %}" class="btn btn-success mt-3">
+                                                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                                                </a>
+                                                {% else %}
+                                                <a href="/admin/login/" class="btn btn-success mt-3">
+                                                    <i class="fas fa-lock"></i> Admin Login
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-tachometer-alt fa-10x text-success"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide 4: Image Upload -->
+                            <div class="carousel-item">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-camera fa-4x text-warning mb-3"></i>
+                                                <h2>Upload Evidence</h2>
+                                                <p class="lead">Support your report with visual evidence:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Upload photos of the fault</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Add video URLs as evidence</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Geo-tagged location information</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Better assessment for technicians</li>
+                                                </ul>
+                                                <a href="{% url 'report_fault' %}" class="btn btn-warning mt-3">
+                                                    <i class="fas fa-camera"></i> Upload Evidence
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-images fa-10x text-warning"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide 5: Notifications -->
+                            <div class="carousel-item">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-bell fa-4x text-danger mb-3"></i>
+                                                <h2>Real-time Notifications</h2>
+                                                <p class="lead">Stay updated automatically:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Email notifications on status changes</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> SMS alerts for urgent updates</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Choose your preferred contact method</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Real-time WebSocket updates</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-envelope fa-10x text-danger"></i>
+                                                <i class="fas fa-sms fa-7x text-danger ms-3"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Slide 6: Analytics -->
+                            <div class="carousel-item">
+                                <div class="slideshow-content">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-6">
+                                            <div class="slideshow-text">
+                                                <i class="fas fa-chart-pie fa-4x text-primary mb-3"></i>
+                                                <h2>Advanced Analytics</h2>
+                                                <p class="lead">Data-driven decision making:</p>
+                                                <ul class="list-unstyled">
+                                                    <li><i class="fas fa-check-circle text-success"></i> Category performance tracking</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Response time analytics</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> SLA compliance reports</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Resident satisfaction surveys</li>
+                                                    <li><i class="fas fa-check-circle text-success"></i> Export data for further analysis</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 text-center">
+                                            <div class="slideshow-icon">
+                                                <i class="fas fa-chart-bar fa-10x text-primary"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Controls -->
+                        <button class="carousel-control-prev" type="button" data-bs-target="#functionSlideshow" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#functionSlideshow" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fault Categories Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4 text-center">Fault Categories We Cover</h3>
+            <div class="row">
+                {% for category in categories %}
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="card h-100 text-center category-card">
+                        <div class="card-body">
+                            <i class="{{ category.icon }} fa-3x text-primary mb-3"></i>
+                            <h5>{{ category.get_name_display }}</h5>
+                            <p class="small text-muted">{{ category.description|truncatechars:60 }}</p>
+                            <small class="text-info">
+                                <i class="fas fa-clock"></i> SLA: {{ category.sla_hours }} hours
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- How It Works Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h3 class="mb-4">How It Works</h3>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <i class="fas fa-pen-alt fa-3x text-primary"></i>
+                                <h5 class="mt-2">Report Fault</h5>
+                                <p>Fill in the fault details and location</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <i class="fas fa-ticket-alt fa-3x text-primary"></i>
+                                <h5 class="mt-2">Get Reference</h5>
+                                <p>Receive unique tracking number</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <i class="fas fa-wrench fa-3x text-primary"></i>
+                                <h5 class="mt-2">Team Works</h5>
+                                <p>Municipal team addresses the issue</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <i class="fas fa-check-circle fa-3x text-primary"></i>
+                                <h5 class="mt-2">Resolved</h5>
+                                <p>Issue resolved and feedback collected</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slideshow-content {
+        padding: 60px 40px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 500px;
+    }
+    
+    .slideshow-text {
+        padding: 20px;
+    }
+    
+    .slideshow-icon {
+        padding: 20px;
+    }
+    
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: rgba(0,0,0,0.5);
+        border-radius: 50%;
+        padding: 20px;
+    }
+    
+    .carousel-indicators button {
+        background-color: #003366;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 5px;
+    }
+    
+    .carousel-indicators button.active {
+        background-color: #0055a5;
+    }
+    
+    .step {
+        text-align: center;
+        padding: 20px;
+        position: relative;
+    }
+    
+    .step-number {
+        position: absolute;
+        top: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 30px;
+        background: #003366;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    
+    .category-card {
+        transition: transform 0.3s;
+        cursor: pointer;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    @media (max-width: 768px) {
+        .slideshow-content {
+            padding: 30px 20px;
+            min-height: auto;
+        }
+        
+        .slideshow-text {
+            text-align: center;
+        }
+        
+        .slideshow-text ul {
+            text-align: left;
+        }
+    }
+</style>
+
+<script>
+    // Auto-play slideshow with 3-second interval
+    var myCarousel = document.querySelector('#functionSlideshow')
+    var carousel = new bootstrap.Carousel(myCarousel, {
+        interval: 3000,
+        wrap: true
+    })
+</script>
+{% endblock %}

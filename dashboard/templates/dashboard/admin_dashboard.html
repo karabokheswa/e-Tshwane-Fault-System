@@ -1,0 +1,204 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4"><i class="fas fa-chart-line"></i> Dashboard Overview</h2>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <small>TOTAL REPORTS</small>
+                    <h3>{{ total_reports|default:0 }}</h3>
+                </div>
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <small>PENDING</small>
+                    <h3>{{ pending_reports|default:0 }}</h3>
+                </div>
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <small>IN PROGRESS</small>
+                    <h3>{{ in_progress_reports|default:0 }}</h3>
+                </div>
+                <i class="fas fa-spinner"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <small>RESOLVED</small>
+                    <h3>{{ resolved_reports|default:0 }}</h3>
+                </div>
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Reports by Category
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Reports by Status
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports Table -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-table"></i> Recent Reports
+                <a href="{% url 'manage_reports' %}" class="btn btn-sm btn-primary float-end">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in recent_reports %}
+                            <tr>
+                                <td><strong>{{ report.reference_number }}</strong></td>
+                                <td>{{ report.title|truncatechars:40 }}</td>
+                                <td>{{ report.category.get_name_display }}</td>
+                                <td>
+                                    <span class="badge {% if report.status == 'pending' %}bg-danger
+                                                      {% elif report.status == 'assigned' %}bg-warning
+                                                      {% elif report.status == 'in_progress' %}bg-info
+                                                      {% elif report.status == 'resolved' %}bg-success
+                                                      {% else %}bg-secondary{% endif %}">
+                                        {{ report.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if report.priority == 'urgent' %}bg-danger
+                                                      {% elif report.priority == 'high' %}bg-warning
+                                                      {% elif report.priority == 'medium' %}bg-info
+                                                      {% else %}bg-secondary{% endif %}">
+                                        {{ report.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'report_detail' report.id %}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">No reports found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Category Chart
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    const categoryLabels = [{% for stat in category_stats %}'{{ stat.get_name_display }}',{% endfor %}];
+    const categoryData = [{% for stat in category_stats %}{{ stat.count }},{% endfor %}];
+    
+    new Chart(categoryCtx, {
+        type: 'pie',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryData,
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    const statusLabels = [{% for stat in status_stats %}'{{ stat.get_status_display }}',{% endfor %}];
+    const statusData = [{% for stat in status_stats %}{{ stat.count }},{% endfor %}];
+    
+    new Chart(statusCtx, {
+        type: 'bar',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                label: 'Number of Reports',
+                data: statusData,
+                backgroundColor: ['#dc3545', '#ffc107', '#0dcaf0', '#198754', '#6c757d']
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

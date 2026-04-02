@@ -1,0 +1,158 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block dashboard_content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-alt"></i> Report Details: {{ report.reference_number }}
+                <a href="{% url 'manage_reports' %}" class="btn btn-sm btn-secondary float-end">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">Reporter Name:</label>
+                        <p>{{ report.reporter_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Reporter Email:</label>
+                        <p>{{ report.reporter_email }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold">Reporter Phone:</label>
+                        <p>{{ report.reporter_phone }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold">Category:</label>
+                        <p>{{ report.category.get_name_display }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="fw-bold">Title:</label>
+                        <p>{{ report.title }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="fw-bold">Description:</label>
+                        <p>{{ report.description }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="fw-bold">Address:</label>
+                        <p>{{ report.address }}</p>
+                    </div>
+                </div>
+                {% if report.image %}
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="fw-bold">Image:</label>
+                        <br>
+                        <img src="{{ report.image.url }}" class="img-fluid rounded" style="max-height: 300px;">
+                    </div>
+                </div>
+                {% endif %}
+                
+                <hr>
+                
+                <h5>Update Status</h5>
+                <form method="post" action="{% url 'update_report_status' report.id %}">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4">
+                            <select name="status" class="form-select">
+                                {% for status_code, status_label in status_choices %}
+                                <option value="{{ status_code }}" {% if report.status == status_code %}selected{% endif %}>
+                                    {{ status_label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="admin_notes" class="form-control" placeholder="Admin notes (optional)" value="{{ report.admin_notes }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Update
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <h5>Update History</h5>
+                <div class="timeline mt-3">
+                    {% for update in report.updates.all %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <strong>
+                                    {% if update.update_type == 'status' %}
+                                        Status Change
+                                    {% elif update.update_type == 'comment' %}
+                                        Comment
+                                    {% else %}
+                                        {{ update.get_update_type_display }}
+                                    {% endif %}
+                                </strong>
+                                <small class="text-muted">{{ update.created_at|date:"Y-m-d H:i" }}</small>
+                            </div>
+                            <p class="mt-2 mb-0">{{ update.comment }}</p>
+                            {% if update.updated_by %}
+                            <small class="text-muted">By: {{ update.updated_by.get_full_name|default:update.updated_by.username }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No updates yet</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Quick Info
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> 
+                    <span class="badge {% if report.status == 'pending' %}bg-danger
+                                      {% elif report.status == 'assigned' %}bg-warning
+                                      {% elif report.status == 'in_progress' %}bg-info
+                                      {% elif report.status == 'resolved' %}bg-success
+                                      {% else %}bg-secondary{% endif %}">
+                        {{ report.get_status_display }}
+                    </span>
+                </p>
+                <p><strong>Priority:</strong> 
+                    <span class="badge {% if report.priority == 'urgent' %}bg-danger
+                                      {% elif report.priority == 'high' %}bg-warning
+                                      {% elif report.priority == 'medium' %}bg-info
+                                      {% else %}bg-secondary{% endif %}">
+                        {{ report.get_priority_display }}
+                    </span>
+                </p>
+                <p><strong>Created:</strong> {{ report.created_at|date:"Y-m-d H:i" }}</p>
+                <p><strong>Last Updated:</strong> {{ report.updated_at|date:"Y-m-d H:i" }}</p>
+                {% if report.resolved_at %}
+                <p><strong>Resolved:</strong> {{ report.resolved_at|date:"Y-m-d H:i" }}</p>
+                {% endif %}
+                <p><strong>SLA Deadline:</strong> {{ report.sla_deadline|date:"Y-m-d H:i" }}</p>
+                {% if report.satisfaction_rating %}
+                <p><strong>Satisfaction Rating:</strong> {{ report.satisfaction_rating }}/5</p>
+                <p><strong>Satisfaction Comment:</strong> {{ report.satisfaction_comment }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
